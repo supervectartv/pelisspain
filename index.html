@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>SUPERVECTAR PELIS ESPAÑOLAS</title>
+<style>
+:root{
+  --bg:#071025;
+  --card:#0b1220;
+  --muted:#9aa4b2;
+  --highlight:#ffeb3b;
+  --font-size:16px;
+}
+body{
+  font-family:Inter,system-ui;
+  background:linear-gradient(180deg,#041025 0%,var(--bg) 100%);
+  color:#eef2f7;
+  margin:0;
+  padding:16px;
+  font-size: var(--font-size);
+  overflow-x:hidden;
+}
+header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px;}
+h1{font-size:20px;margin:0;color:var(--highlight);font-weight:900;text-shadow:0 0 6px rgba(255,255,0,0.5);}
+input[type=search], select{padding:12px 16px;border-radius:10px;border:1px solid rgba(0,0,0,0.4);background:var(--highlight);color:#000;font-weight:bold;font-size:16px;}
+h2{margin-top:24px;color:#ffeb3b;}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;scroll-behavior:smooth;overflow-x:auto;}
+.card{cursor:pointer;border-radius:8px;overflow:hidden;outline:none;transition: transform 0.2s, box-shadow 0.2s;}
+.card:hover, .card:focus{transform: scale(1.05); box-shadow:0 8px 20px rgba(255,235,59,0.6);}
+.card .img{width:100%;height:220px;object-fit:cover;border-radius:8px;}
+.card .title{font-weight:700;font-size:14px;margin-top:4px;}
+.card .meta{color:var(--muted);font-size:12px;margin-top:2px;}
+.pagination{display:flex;justify-content:center;gap:6px;margin-top:12px;}
+.pagination button{padding:10px 14px;border-radius:6px;border:1px solid #fff;background:transparent;color:#fff;cursor:pointer;font-size:14px;}
+.pagination button.active{background:var(--highlight);color:#000;}
+.pagination button:hover, .pagination button:focus{background:var(--highlight);color:#000;outline:none;}
+.grid::-webkit-scrollbar{display:none;}
+</style>
+</head>
+<body>
+
+<header>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <img src="https://i.ibb.co/HpTQSGB3/cineseries.png" style="height:42px;width:42px;border-radius:50%;object-fit:cover;">
+    <div><h1>SUPERVECTAR PELIS ESPAÑOLAS</h1></div>
+  </div>
+  <div class="controls" style="display:flex;gap:8px;flex-wrap:wrap;">
+    <input id="search" type="search" placeholder="Buscar..." tabindex="0">
+    <select id="genre-filter" tabindex="0">
+      <option value="all">Género</option>  
+      <option value="Acción">Acción</option>
+      <option value="Comedia">Comedia</option>
+      <option value="Drama">Drama</option>
+      <option value="Sci-Fi">Sci-Fi</option>
+      <option value="Thriller">Thriller</option>	  
+      <option value="Terror">Terror</option>
+    </select>
+    <select id="filterYear" style="width:100px" tabindex="0"><option value="">Año</option></select>
+  </div>
+</header>
+
+<main>
+  <h2>Películas</h2>
+  <div id="movies-grid" class="grid"></div>
+  <div id="movies-pagination" class="pagination"></div>
+</main>
+
+<script>
+// ===== Datos =====
+const mediaData = [
+  { id:'LaNavidadensusmanos2 ', title:'La Navidad en sus manos 2', year:2025, genre:'Comedia', poster:'https://pics.filmaffinity.com/la_navidad_en_sus_manos_2-695313199-large.jpg', link:'https://bysezoxexe.com/e/kpiq270bpjc9/'},  
+  { id:'Padrenohaymasqueuno5Nido repleto', title:'Padre no hay mas que uno 5 Nido repleto', year:2025, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/img/2b/39/2b392ee2684a35b277bf3e24a56b02c9.jpg', link:'https://bysezoxexe.com/e/vswcnhjxo488/'},
+  { id:'Elcasoplon', title:'El casoplon', year:2025, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/img/1b/06/1b0621ec9c628e67e50e73dca8246b49.jpg', link:'https://bysezoxexe.com/e/bupdyz7er2z9/'},  
+  { id:'Unfuneraldelocos', title:'Un funeral de locos', year:2025, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/img/e5/ca/e5ca4ec49ac61e86e9eb0a5fa2e04b49.jpg', link:'https://bysezoxexe.com/e/iealir6ivmmz/'},  
+  { id:'ViajedefindecursoMallorca', title:'Viaje de fin de curso Mallorca', year:2025, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/img/d2/e1/d2e14c3d7750bbd696ed95a60bd61f83.jpg', link:'https://bysezoxexe.com/e/9zbj406nweew/'},  
+  { id:'Lafurgo', title:'La furgo', year:2025, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/img/1f/7a/1f7af928f9baf757ae58b4ebef60fe97.jpg', link:'https://bysezoxexe.com/e/miaujilhr5ki/'},  
+  { id:'Losaitas', title:'Los aitas', year:2025, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/img/66/92/66920fac375923cf2016f211823908e8.jpg', link:'https://bysezoxexe.com/e/qsaz6bwdpxp2/'},  
+  { id:'Losfutbolisimos2yelmisteriodeltesoropirata', title:'Los futbolisimos 2 y el misterio del tesoro pirata', year:2025, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/img/26/c0/26c01fe42d238fc734eeec33091631af.jpg', link:'https://bysezoxexe.com/e/eds3vqk4m342/'},  
+  { id:'Muylejos', title:'Muy lejos', year:2025, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/img/f3/50/f35078cf541da1932ae82b59fc203eca.jpg', link:'https://bysezoxexe.com/e/kbdhawvk8sr3/'},  
+  { id:'Unoequisdos', title:'Uno equis dos', year:2025, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/img/a0/42/a042f08bb06027695c7d1b0f03a3861b.jpg', link:'https://bysezoxexe.com/e/4s7ovyx9woqw/'},  
+  { id:'Votemos', title:'Votemos', year:2025, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/img/1b/75/1b75e41380bab05d784f93d17ac9e5b3.jpg', link:'https://bysezoxexe.com/e/jldnqv4udfgo/'},  
+  { id:'Voyapasarmelomejor', title:'Voy a pasarmelo mejor', year:2025, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/img/4a/9f/4a9f3b914dee2c489eda78d2c610cb8d.jpg', link:'https://bysezoxexe.com/e/kd3f504j68j0/'},  
+  { id:'Padrenohaymasqueuno4', title:'Padre no hay mas que uno 4', year:2024, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/img/0f/39/0f393bdff8d923634637aea0b4ef5b8d.jpg', link:'https://bysezoxexe.com/e/7txb2m8wenxc/'},
+  { id:'Unliodemillones', title:'Un lio de millones', year:2024, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/img/4f/36/4f36a3d9d801e0f9cb2cd1aa9f6326fe.jpg', link:'https://bysezoxexe.com/e/awueul9qf0c1/'},
+  { id:'cuerpoescombro', title:'Cuerpo escombro', year:2024, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/img/a3/ef/a3ef8cba51d379b6987f0635cdae2596.jpg', link:'https://bysezoxexe.com/e/6pw5xl6tja89/'},
+  { id:'matusalen', title:'Matusalen', year:2024, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/24/03/20/16/34/4807943.jpg', link:'https://bysezoxexe.com/e/l33wj0xx9aft/'},
+  { id:'Odioelverano', title:'Odio el verano', year:2024, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/img/88/00/880082e761497e62b8493ba1a3784496.jpg', link:'https://bysezoxexe.com/e/8sph81tkzesz/'},
+  { id:'HotelBitcoin', title:'Hotel Bitcoin', year:2024, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/img/e6/7a/e67a3dd11fa5e4b99ee54cde53b08e40.jpg', link:'https://bysezoxexe.com/e/lzq640v4lti5/'},
+  { id:'Quienesquien', title:'Quien es quien', year:2024, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/img/a8/1e/a81e5c994fd4c16a8f5b15d17de2468f.jpg', link:'https://bysezoxexe.com/e/x27pwefhli49/'},
+  { id:'Alotrobarrio', title:'Al otro barrio', year:2024, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/img/88/29/8829579d1d2d3376afd0808cb4a6de07.jpg', link:'https://bysezoxexe.com/e/srk3ept06kxd/'},
+  { id:'UnhipsterenlaEspañavacía', title:'Un hipster en la España vacía', year:2024, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/24/02/07/15/56/4029772.jpg', link:'https://bysezoxexe.com/e/i7d6i2010z5m/'},
+  { id:'Menudaspiezas', title:'Menudas piezas', year:2024, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/24/02/22/15/52/4216796.jpg', link:'https://bysezoxexe.com/e/klgl2zz3hkix/'},
+  { id:'Politicamenteincorrectos', title:'Politicamente incorrectos', year:2024, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/24/02/06/14/41/5545189.jpg', link:'https://bysezoxexe.com/e/mmedzfxuomlj/'},
+  { id:'Portusmuertos', title:'Por tus muertos', year:2024, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/24/01/30/15/16/4798164.jpg', link:'https://bysezoxexe.com/e/6eeun2reruan/'},
+  { id:'LafamiliaBeneton', title:'La familia Beneton', year:2024, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/24/02/20/12/00/5326822.png', link:'https://bysezoxexe.com/e/s3d3xzp3m1df/'},
+  { id:'Malapersona', title:'Mala persona', year:2024, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/img/58/27/5827e1ecaf6351cb7df36110ff555fbb.jpg', link:'https://bysezoxexe.com/e/3zwy8tyl24wp/'},
+  { id:'Sininstrucciones', title:'Sin instrucciones', year:2024, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/img/e0/49/e049eaa49afba114edc8f38dc9959e47.jpg', link:'https://bysezoxexe.com/e/lodjj3tjbd7x/'},
+  { id:'ochoapellidos marroquis', title:'Ocho apellidos marroquís', year:2023, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/23/01/19/14/36/0236379.jpg', link:'https://bysezoxexe.com/e/d4kqm2oqjufy/'},  
+  { id:'LaNavidadensusmanos ', title:'La Navidad en sus manos ', year:2023, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/23/10/25/11/27/4120587.jpg', link:'https://bysezoxexe.com/e/gpa7m7w16jxl/'},  
+  { id:'ComoDiosmanda', title:'Como Dios manda', year:2023, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/23/03/09/09/56/4231781.jpg', link:'https://bysezoxexe.com/e/v75vwl3g7sow/'},  
+  { id:'Mari(dos)', title:'Mari(dos)', year:2023, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/23/01/26/16/16/5789788.jpg', link:'https://bysezoxexe.com/e/kef3hr704bds/'},  
+  { id:'DeCaperucitaaloba', title:'De Caperucita a loba', year:2023, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/23/02/16/12/23/3076295.jpg', link:'https://bysezoxexe.com/e/fcgq0qn4u4qt/'},  
+  { id:'Elhoteldeloslíos', title:'El hotel de los líos', year:2023, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/23/01/20/13/41/1150322.jpg', link:'https://bysezoxexe.com/e/030v0ziiure3/'},  
+  { id:'Vacacionesdeverano', title:'Vacaciones de verano', year:2023, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/23/04/12/16/35/3490186.jpg', link:'https://bysezoxexe.com/e/dde91h7ix1i0/'},  
+  { id:'JuntosPeroNoRevueltos', title:'La novia de america', year:2023, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/22/12/05/16/52/0254497.png', link:'https://bysezoxexe.com/e/i1c4jdh36got/'},  
+  { id:'miotrojon', title:'mi otro jon', year:2023, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/23/08/08/10/56/0473330.jpg', link:'https://bysezoxexe.com/e/mrlpggj4krtp/'},  
+  { id:'DeperdidosaRío', title:'De perdidos a Río', year:2023, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/23/06/29/15/22/4598373.jpg', link:'https://bysezoxexe.com/e/spg7sa4e51k7/'},  
+  { id:'Vayavacaciones! ', title:'Vaya vacaciones! ', year:2023, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/23/03/09/17/08/5445665.jpg', link:'https://bysezoxexe.com/e/v681bo5ofe0a/'},  
+  { id:'Cuántomequeda', title:'Cuánto me queda', year:2023, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/23/11/30/09/52/5524490.jpg', link:'https://bysezoxexe.com/e/qzq329sqrju5/'},  
+  { id:'Alimañas', title:'Alimañas', year:2023, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/23/09/14/16/36/3123319.jpg', link:'https://bysezoxexe.com/e/hzyd599spufw/'},  
+  { id:'Padrenohaymásqueuno3', title:'Padre no hay más que uno 3', year:2022, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/22/06/16/09/52/3545289.jpg', link:'https://bysezoxexe.com/e/s8vzhdzcvdxz/'},  
+  { id:'Atodotren2Síleshapasadootravez', title:'A todo tren 2 Sí, les ha pasado otra vez', year:2022, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/22/11/02/12/03/3090795.jpg', link:'https://bysezoxexe.com/e/fqyvnrhki9cn/'},  
+  { id:'Espejo,espejo', title:'Espejo, espejo', year:2022, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/22/03/08/10/35/5293638.jpg', link:'https://bysezoxexe.com/e/5hew9y7h51o0/'},  
+  { id:'Elcuartopasajero', title:'El cuarto pasajero', year:2022, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/22/09/16/11/00/4738674.jpg', link:'https://bysezoxexe.com/e/u0kasiqj12jf/'},  
+  { id:'Elmundoesnuestro', title:'El mundo es nuestro', year:2022, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/medias/nmedia/18/91/09/28/20129013.jpg', link:'https://bysezoxexe.com/e/r5qvllrcxvpp/'},  
+  { id:'Eltest', title:'El test', year:2022, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/22/07/14/15/42/4840403.jpg', link:'https://bysezoxexe.com/e/p1dqkrkcjy6i/'},  
+  { id:'Lavidapadre ', title:'La vida padre ', year:2022, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/22/06/01/12/17/0008082.jpg', link:'https://bysezoxexe.com/e/wpeucpsfevmr/'},  
+  { id:'Mañanaeshoy', title:'Mañana es hoy', year:2022, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/22/11/16/14/00/2957036.jpg', link:'https://bysezoxexe.com/e/a1aumtkjm4n4/'},  
+  { id:'Todos lo hacen', title:'Todos lo hacen', year:2022, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/22/11/08/14/58/2438789.jpg', link:'https://bysezoxexe.com/e/fc6hgwtc80ri/'},  
+  { id:'Canallas', title:'Canallas', year:2022, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/22/02/28/12/19/5222441.jpg', link:'https://bysezoxexe.com/e/x4hib9ro8n1o/'},  
+  { id:'Desmadreincluido', title:'Desmadre incluido', year:2022, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/23/07/28/14/16/0672281.jpg', link:'https://bysezoxexe.com/e/wx7mgjytyxg1/'},  
+  { id:'Llenosdegracia', title:'Llenos de gracia', year:2022, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/22/03/31/11/11/4838626.jpg', link:'https://bysezoxexe.com/e/if2uz3i8l9ks/'},  
+  { id:'Porlospelos', title:'Por los pelos', year:2022, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/22/06/13/10/25/1671165.jpg', link:'https://bysezoxexe.com/e/irb9y1i2ex1m/'},  
+  { id:'Voyapasármelobien', title:'Voy a pasármelo bien', year:2022, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/22/07/08/09/23/2231245.jpg', link:'https://bysezoxexe.com/e/x38rv50ey7sg/'},  
+  { id:'Amordemadre', title:'Amor de madre', year:2022, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/22/02/21/11/16/4244176.jpg', link:'https://bysezoxexe.com/e/srnokwv2dcus/'},  
+  { id:'CameraCafé', title:'Camera Café', year:2022, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/21/12/15/17/35/5162914.jpg', link:'https://bysezoxexe.com/e/mz5riq4ok833/'},  
+  { id:'Elmundoesvuestro', title:'El mundo es vuestro', year:2022, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/22/02/28/12/30/2794368.jpg', link:'https://bysezoxexe.com/e/x40v9sr2gwfa/'},  
+  { id:'Paraentraravivir', title:'Para entrar a vivir', year:2022, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/22/09/27/12/08/2536941.jpg', link:'https://bysezoxexe.com/e/axce2735z52f/'},  
+  { id:'ReyescontraSanta', title:'Reyes contra Santa', year:2022, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/22/10/05/12/45/1207539.jpg', link:'https://bysezoxexe.com/e/lg2998znr6my/'},  
+  { id:'operacioncamaron', title:'Operacion Camaron', year:2021, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/20/02/14/15/25/4746037.jpg', link:'https://bysezoxexe.com/e/tuzmquannb93/'},
+  { id:'AtodotrendestinoAsturias', title:'A todo tren destino Asturias ', year:2021, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/21/06/22/09/57/3468618.jpg', link:'https://bysezoxexe.com/e/g7cl03knpm8e/'},
+  { id:'Conquiénviajas', title:'Con quién viajas', year:2021, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/21/06/07/15/49/2306856.jpg', link:'https://bysezoxexe.com/e/k1ydgfoor5c6/'},
+  { id:'Cuidadoconloquedeseas', title:'Cuidado con lo que deseas', year:2021, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/21/10/28/11/40/1538952.jpg', link:'https://bysezoxexe.com/e/iv1w5up1mjt2/'},
+  { id:'Descarrilados', title:'Descarrilados', year:2021, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/21/06/02/15/23/5429682.jpg', link:'https://bysezoxexe.com/e/26bg0j7phbp2/'},
+  { id:'Dondecabendos', title:'Donde caben dos', year:2021, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/21/06/17/15/59/3655543.jpg', link:'https://bysezoxexe.com/e/k4xdkfjx54la/'},
+  { id:'Elclubdelparo', title:'El club del paro', year:2021, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/21/07/28/10/16/1478047.jpg', link:'https://bysezoxexe.com/e/e1rcfx6kpzci/'},
+  { id:'Elrefugio', title:'El refugio', year:2021, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/21/10/19/15/42/1284711.jpg', link:'https://bysezoxexe.com/e/qgwnizb5eu90/'},
+  { id:'GarcíayGarcía', title:'García y García', year:2021, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/21/07/26/10/39/0650122.jpg', link:'https://bysezoxexe.com/e/3sw392vdff8i/'},
+  { id:'Locoporella', title:'Loco por ella', year:2021, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/21/01/06/11/56/4650451.jpg', link:'https://bysezoxexe.com/e/fzt3std36oq5/'},
+  { id:'Mamáopapá', title:'Mamá o papá', year:2021, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/20/11/11/16/26/5355895.jpg', link:'https://bysezoxexe.com/e/gbexxbor9kyp/'},
+  { id:'Poliamorparaprincipiantes', title:'Poliamor para principiantes', year:2021, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/21/04/07/11/06/4600976.jpg', link:'https://bysezoxexe.com/e/a8cdy4jtvf04/'},
+  { id:'superagentemakey', title:'Superagente Makey', year:2020, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/20/05/22/15/43/5679693.jpg', link:'https://bysezoxexe.com/e/gc0m0nc84820/'},
+  { id:'Padrenohaymásqueuno2', title:'Padre no hay más que uno 2', year:2020, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/20/06/24/10/45/1620564.jpg', link:'https://bysezoxexe.com/e/trir4plrf12r/'},
+  { id:'ElInconveniente', title:'El Inconveniente', year:2020, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/19/01/30/16/32/2964087.jpg', link:'https://bysezoxexe.com/e/q7srvqd4tnxf/'},
+  { id:'Hastaquebodanossepare', title:'Hasta que boda nos separe', year:2020, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/19/12/19/10/00/4169331.jpg', link:'https://bysezoxexe.com/e/mcige02ti4n4/'},
+  { id:'LaSuiteNupcial', title:'La Suite Nupcial', year:2020, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/19/10/28/16/58/3793765.jpg', link:'https://bysezoxexe.com/e/c280euwmat5b/'},
+  { id:'NiDeCoña', title:'Ni De Coña', year:2020, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/20/10/05/18/52/2426348.jpg', link:'https://bysezoxexe.com/e/jtfnxhx5l3o1/'},
+  { id:'Sentimental', title:'Sentimental', year:2020, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/20/09/09/18/05/3904435.jpg', link:'https://bysezoxexe.com/e/uzypbshyrs85/'},
+  { id:'TeQuieroImbecil', title:'Te Quiero Imbecil', year:2020, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/19/12/10/16/46/3854103.jpg', link:'https://bysezoxexe.com/e/neose7pb6htf/'},
+  { id:'UnMundoNormal', title:'Un Mundo Normal', year:2020, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/20/03/12/17/19/3538849.jpg', link:'https://bysezoxexe.com/e/dzth78998048/'},
+  { id:'UnoParaTodos', title:'Uno Para Todos', year:2020, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/20/07/14/13/43/1859697.jpg', link:'https://bysezoxexe.com/e/cjnouxseg9m3/'},
+  { id:'Padrenohaymásqueuno', title:'Padre no hay más que uno', year:2019, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/19/06/12/16/48/4752830.jpg', link:'https://bysezoxexe.com/e/813yr5cc5b72/'},
+  { id:'Abuelos', title:'Abuelos', year:2019, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/19/03/04/15/27/0184803.jpg', link:'https://bysezoxexe.com/e/ls6u1tv8q129/'},
+  { id:'Antesdelaquema', title:'Antes de la quema', year:2019, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/19/05/20/17/33/5460634.jpg', link:'https://bysezoxexe.com/e/j9463mx68ehi/'},
+  { id:'Bajoelmismotecho', title:'Bajo el mismo techo', year:2019, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/18/10/18/14/50/3226624.jpg', link:'https://bysezoxexe.com/e/v3bdqqcjgly4/'},
+  { id:'LapequeñaSuiza', title:'La pequeña Suiza', year:2019, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/19/03/25/15/20/5996340.jpg', link:'https://bysezoxexe.com/e/ov0e6nldq8q0/'},
+  { id:'Litus', title:'Litus', year:2019, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/19/03/18/15/12/1073745.jpg', link:'https://bysezoxexe.com/e/yywbd25cw81t/'},
+  { id:'LoDejoCuandoQuiera', title:'Lo Dejo Cuando Quiera', year:2019, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/19/04/01/18/32/1841477.jpg', link:'https://bysezoxexe.com/e/6u5c0gjkfq2b/'},
+  { id:'Lonuncavisto', title:'Lo nunca visto', year:2019, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/19/06/18/11/33/5715900.jpg', link:'https://bysezoxexe.com/e/xhqhzqzjt0rd/'},
+  { id:'LosJapón', title:'Los Japón', year:2019, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/19/04/01/18/36/0461790.jpg', link:'https://bysezoxexe.com/e/indr8gncaupl/'},
+  { id:'LosRodríguezyelMásAllá', title:'Los Rodríguez y el Más Allá', year:2019, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/19/09/12/11/38/5869727.jpg', link:'https://bysezoxexe.com/e/hcucl34ck5xm/'},
+  { id:'PerdiendoElEste', title:'Perdiendo El Este', year:2019, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/18/12/26/18/02/1732774.jpg', link:'https://bysezoxexe.com/e/ut8ldxkxtpvr/'},
+  { id:'SalirDelRopero', title:'Salir Del Ropero', year:2019, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/19/11/11/17/00/4163624.jpg', link:'https://bysezoxexe.com/e/cpf7hu3afkpy/'},
+  { id:'Siyofuerarico', title:'Si yo fuera rico', year:2019, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/19/09/02/10/53/5293647.jpg', link:'https://bysezoxexe.com/e/coi5ep9xhb9e/'},
+  { id:'TaxiaGibraltar', title:'Taxi a Gibraltar', year:2019, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/19/02/07/15/26/3219648.jpg', link:'https://bysezoxexe.com/e/so6cthkagev6/'},
+  { id:'Vivalavida', title:'Viva la vida', year:2019, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/19/05/16/12/03/5189051.jpg', link:'https://bysezoxexe.com/e/06tapbckugk1/'},
+  { id:'70binladens', title:'70binladens', year:2019, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/19/09/24/00/44/0781716.jpg', link:'https://bysezoxexe.com/e/mk00c8w7zwsh/'},
+  { id:'4latas', title:'4 latas', year:2019, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/19/01/08/12/19/4719015.jpg', link:'https://bysezoxexe.com/e/s92w4f2r8x9q/'},
+  { id:'ElVeranoDeMiVida', title:'El mejor Verano De Mi Vida', year:2018, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/18/05/10/09/26/3160367.jpg', link:'https://bysezoxexe.com/e/eaqxit2hwhbu/'},
+  { id:'LaTribu', title:'La Tribu', year:2018, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/18/02/06/13/04/5263350.jpg', link:'https://bysezoxexe.com/e/602mkubkl1km/'},
+  { id:'OlaDeCrimenes', title:'Ola De Crimenes', year:2018, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/18/07/17/16/18/5543671.jpg', link:'https://bysezoxexe.com/e/r5n7etigtc4x/'},
+  { id:'QuebajeDiosYLoVea', title:'Que baje Dios Y Lo Vea', year:2018, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/17/12/20/10/18/2007928.jpg', link:'https://bysezoxexe.com/e/f7ssxsljbo71/'},
+  { id:'SinRodeos', title:'Sin Rodeos', year:2018, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/18/01/18/10/48/1869700.jpg', link:'https://bysezoxexe.com/e/8p43kpq5jlfg/'},
+  { id:'Superlopez', title:'Super lopez', year:2018, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/19/10/04/17/57/3449995.jpg', link:'https://bysezoxexe.com/e/l0hq1b5913zj/'},
+  { id:'Yucatan', title:'Yucatan', year:2018, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/18/07/31/10/38/1237560.jpg', link:'https://bysezoxexe.com/e/erjpij106o88/'},
+  { id:'Losfutbolisimos', title:'Los futbolisimos', year:2018, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/18/07/30/19/07/0793210.jpg', link:'https://bysezoxexe.com/e/bghvis359i65/'},
+  { id:'ElBar', title:'El Bar', year:2017, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/17/01/25/13/52/576358.jpg', link:'https://bysezoxexe.com/e/nfnq3l5duy2e/'},
+  { id:'FeDeEtarras', title:'Fe De Etarras', year:2017, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/17/12/14/16/37/4363155.jpg', link:'https://bysezoxexe.com/e/6gtgebzrjchc/'},
+  { id:'losdeltunel', title:'Los del Tunel', year:2017, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/16/11/29/15/20/227412.jpg', link:'https://bysezoxexe.com/e/qraalpj9746y/'},
+  { id:'PerfectosDesconocidos', title:'Perfectos Desconocidos', year:2017, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/17/10/18/10/10/0202081.jpg', link:'https://bysezoxexe.com/e/6ejthk1vsr5n/'},
+  { id:'SeñorDamePaciencia', title:'Señor Dame Paciencia', year:2017, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/17/05/26/13/05/532600.jpg', link:'https://bysezoxexe.com/e/fpytie8mpwhm/'},
+  { id:'TocToc', title:'Toc Toc', year:2017, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/17/06/27/11/57/382866.jpg', link:'https://bysezoxexe.com/e/urbqzd3rjwpm/'},
+  { id:'CuerpoDeElite', title:'Cuerpo De Elite', year:2016, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/16/06/29/16/12/237607.jpg', link:'https://bysezoxexe.com/e/jl2ijulhyk2v/'},
+  { id:'Elfuturoyanoesloqueera', title:'El futuro ya no es lo que era', year:2016, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/16/04/22/11/41/589362.jpg', link:'https://bysezoxexe.com/e/t0v40dh5rgag/'},
+  { id:'Re-Emigrantes', title:'Re-Emigrantes', year:2016, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/16/04/13/10/03/066893.jpg', link:'https://bysezoxexe.com/e/6cl5drg68ue8/'},
+  { id:'Tenemosquehablar', title:'Tenemos que hablar', year:2016, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/15/12/30/10/29/352028.jpg', link:'https://bysezoxexe.com/e/3lprugnlm2to/'},
+  { id:'elpregon', title:'TEl pregon', year:2016, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/16/02/22/12/47/284812.jpg', link:'https://bysezoxexe.com/e/i6lk2u360k4k/'},
+  { id:'kikielamorsehace', title:'Kiki el amor se hace', year:2016, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/16/02/11/11/27/394607.jpg', link:'https://bysezoxexe.com/e/v8ufhaveaw63/'},
+  { id:'MiGranNoche', title:'Mi Gran Noche', year:2015, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/15/08/21/12/53/181521.jpg', link:'https://bysezoxexe.com/e/hmszb2lo8fln/'},
+  { id:'Ochoapellidoscatalanes', title:'Ocho apellidos catalanes', year:2015, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/15/10/20/17/17/160635.jpg', link:'https://bysezoxexe.com/e/fomkl1vuym3v/'},
+  { id:'Perdiendoelnorte', title:'Perdiendo el norte', year:2015, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/14/12/26/14/20/265227.jpg', link:'https://bysezoxexe.com/e/c4jh0xin40m8/'},
+  { id:'ReyGitano', title:'Rey Gitano', year:2015, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/15/06/17/13/23/594435.jpg', link:'https://bysezoxexe.com/e/ltw28j0xabp1/'},
+  { id:'AhoraoNunca', title:'Ahora o Nunca', year:2015, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/15/05/05/11/55/307405.jpg', link:'https://bysezoxexe.com/e/iuk6bnjwfwzn/'},
+  { id:'DosALaCarta', title:'Dos A La Carta', year:2014, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/14/09/01/16/23/007124.jpg', link:'https://bysezoxexe.com/e/whwymjtyeznj/'},
+  { id:'Panchoelperromillonario', title:'Pancho el perro millonario', year:2014, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/14/05/14/10/36/104379.jpg', link:'https://bysezoxexe.com/e/maycody9wzaf/'},
+  { id:'Torrente5OperacionEurovegas', title:'Torrente 5 Operacion Eurovegas', year:2014, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/14/09/04/12/58/083424.jpg', link:'https://bysezoxexe.com/e/6nicycgoqhmh/'},
+  { id:'ochoapellidosvascos', title:'Ocho apellidos vascos', year:2013, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/14/01/22/10/05/427394.jpg', link:'https://bysezoxexe.com/e/qq7gzbl2bxj3/'},
+  { id:'3BodasDeMas', title:'3 Bodas De Mas', year:2013, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/210/541/21054103_20131030161130084.jpg', link:'https://bysezoxexe.com/e/orix3gyqjb3r/'},
+  { id:'LasbrujasdeZugarramurdi', title:'Las brujas de Zugarramurdi', year:2013, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/210/508/21050889_20131129110921858.jpg', link:'https://bysezoxexe.com/e/kjakwxnm9nry/'},
+  { id:'LosAmantesPasajeros', title:'Los Amantes Pasajeros', year:2013, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/medias/nmedia/18/95/27/47/20467504.jpg', link:'https://bysezoxexe.com/e/mz5ei5myuqpf/'},
+  { id:'Elmundoesnuestro', title:'El mundo es nuestro', year:2012, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/medias/nmedia/18/91/09/28/20129013.jpg', link:'https://bysezoxexe.com/e/u4x5ukh9i6b4/'},
+  { id:'Promociónfantasma', title:'Promoción fantasma', year:2012, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/14/03/11/17/59/490819.jpg', link:'https://bysezoxexe.com/e/oieoucvts3uk/'},
+  { id:'Torrente4LethalCrisis', title:'Torrente 4 Lethal Crisis', year:2011, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/210/504/21050454_20131017142158607.jpg', link:'https://bysezoxexe.com/e/bu76oydo97j7/'},
+  { id:'Torrente3ElProtector', title:'Torrente 3 El Protector', year:2005, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/medias/nmedia/18/70/17/49/20065422.jpg', link:'https://bysezoxexe.com/e/ozy584fp6edc/'},
+  { id:'Torrente2MisionEnMarbella', title:'Torrente 2 Mision En Marbella', year:2001, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/medias/nmedia/18/70/17/47/20081736.jpg', link:'https://bysezoxexe.com/e/z4p9ps1n9qde/'},
+  { id:'Torrente1ElBrazoTontoDeLaLey', title:'Torrente 1 El Brazo Tonto De La Ley', year:1998, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/medias/nmedia/18/70/17/46/20086489.jpg', link:'https://bysezoxexe.com/e/yrvlj00j4a2u/'},
+  { id:'BirdBoxBarcelona', title:'Bird Box Barcelona', year:2023, genre:'Terror', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/23/06/07/09/34/3753209.jpg', link:'https://bysezoxexe.com/e/oiu4eiza5wha/'},  
+  { id:'HollyBlood', title:'HollyBlood', year:2022, genre:'Terror', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/22/06/08/16/41/3670648.jpg', link:'https://bysezoxexe.com/e/gjrvnk5g8kfw/'}, 
+  { id:'Malnazidos', title:'Malnazidos', year:2022, genre:'Terror', poster:'https://es.web.img2.acsta.net/r_1920_1080/pictures/22/01/26/12/57/1796919.jpg', link:'https://bysezoxexe.com/e/yodyfc146ta6/'},  
+  { id:'Malasaña32', title:'Malasaña 32', year:2020, genre:'Terror', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/19/09/09/09/26/3456681.jpg', link:'https://bysezoxexe.com/e/nqzcwdh4ev52/'},    
+  { id:'Xtremo', title:'Xtremo', year:2021, genre:'Acción', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/21/05/13/10/06/4532539.jpg', link:'https://bysezoxexe.com/e/zh4664i51ckm/'},      
+  { id:'Origenessecretos', title:'Origenes secretos', year:2020, genre:'Acción', poster:'https://es.web.img3.acsta.net/r_1920_1080/pictures/20/08/12/12/04/5668111.jpg', link:'https://bysezoxexe.com/e/g0l5zrrejyqx/'},      
+];
+
+// ===== Variables =====
+let itemsPerPage = 200; 
+let moviePage = 1;
+let filteredData = mediaData;
+let movieFocus = 0;
+
+// ===== Elementos =====
+const searchEl = document.getElementById('search');
+const genreEl = document.getElementById('genre-filter');
+const yearEl = document.getElementById('filterYear');
+const moviesEl = document.getElementById('movies-grid');
+const moviesPagEl = document.getElementById('movies-pagination');
+
+// ===== Filtros dinámicos =====
+[...new Set(mediaData.map(i=>i.year))].sort((a,b)=>b-a).forEach(y=>{
+  const o=document.createElement('option'); o.value=y; o.textContent=y; yearEl.appendChild(o);
+});
+
+// ===== Render películas =====
+function renderMovies(data){
+  const movies = data;
+  const totalPages = Math.ceil(movies.length/itemsPerPage) || 1;
+  if(moviePage>totalPages) moviePage=totalPages;
+
+  const start = (moviePage-1)*itemsPerPage;
+  const end = start + itemsPerPage;
+
+  moviesEl.innerHTML='';
+  movies.slice(start,end).forEach((item, idx)=>{
+    const div=document.createElement('div');
+    div.className='card'; div.tabIndex=0;
+    div.dataset.index = idx;
+    div.innerHTML=`<img class="img" src="${item.poster}">
+                     <div class="info">
+                       <div class="title">${item.title}</div>
+                       <div class="meta">${item.year} • ${item.genre}</div>
+                     </div>`;
+    div.onclick=()=>window.open(item.link,'_blank');
+    moviesEl.appendChild(div);
+  });
+
+  // Paginación
+  moviesPagEl.innerHTML='';
+  for(let i=1;i<=totalPages;i++){
+    const btn=document.createElement('button'); btn.textContent=i;
+    if(i===moviePage) btn.classList.add('active');
+    btn.onclick=()=>{ moviePage=i; movieFocus=0; renderMovies(filteredData); };
+    moviesPagEl.appendChild(btn);
+  }
+
+  setFocus(movieFocus);
+}
+
+// ===== Filtros =====
+function applyFilters(){
+  const q = searchEl.value.toLowerCase();
+  const genre = genreEl.value;
+  const year = yearEl.value;
+
+  filteredData = mediaData.filter(m=>
+    (genre==='all'||m.genre===genre) &&
+    (!year||String(m.year)===year) &&
+    m.title.toLowerCase().includes(q)
+  );
+  moviePage=1;
+  movieFocus=0;
+  renderMovies(filteredData);
+}
+
+searchEl.oninput=genreEl.onchange=yearEl.onchange=applyFilters;
+
+// ===== Foco teclado con paginación y desplazamiento =====
+function setFocus(idx){
+  const cards = moviesEl.querySelectorAll('.card');
+  if(cards[idx]){
+    cards[idx].focus();
+    // Desplazamiento horizontal si está fuera de la vista
+    const rect = cards[idx].getBoundingClientRect();
+    const gridRect = moviesEl.getBoundingClientRect();
+    if(rect.left < gridRect.left) moviesEl.scrollLeft -= (gridRect.left - rect.left + 10);
+    if(rect.right > gridRect.right) moviesEl.scrollLeft += (rect.right - gridRect.right + 10);
+  }
+}
+
+document.addEventListener('keydown', e=>{
+  const cards = moviesEl.querySelectorAll('.card');
+  if(cards.length===0) return;
+
+  if(e.key==='ArrowRight'){
+    movieFocus++;
+    if(movieFocus>=cards.length){
+      moviePage++;
+      movieFocus=0;
+      renderMovies(filteredData);
+    } else setFocus(movieFocus);
+    e.preventDefault();
+  }
+
+  if(e.key==='ArrowLeft'){
+    movieFocus--;
+    if(movieFocus<0){
+      if(moviePage>1){
+        moviePage--;
+        renderMovies(filteredData);
+        const newCards = moviesEl.querySelectorAll('.card');
+        movieFocus = newCards.length - 1;
+        setFocus(movieFocus);
+      } else movieFocus=0;
+    } else setFocus(movieFocus);
+    e.preventDefault();
+  }
+
+  if(e.key==='ArrowDown'){
+    movieFocus += 4;
+    const cardsLength = moviesEl.querySelectorAll('.card').length;
+    if(movieFocus>=cardsLength){
+      moviePage++;
+      movieFocus = movieFocus % cardsLength;
+      renderMovies(filteredData);
+    } else setFocus(movieFocus);
+    e.preventDefault();
+  }
+
+  if(e.key==='ArrowUp'){
+    movieFocus -= 4;
+    if(movieFocus<0){
+      if(moviePage>1){
+        moviePage--;
+        renderMovies(filteredData);
+        const newCards = moviesEl.querySelectorAll('.card');
+        movieFocus = newCards.length + movieFocus;
+        setFocus(movieFocus);
+      } else movieFocus=0;
+    } else setFocus(movieFocus);
+    e.preventDefault();
+  }
+
+  if(e.key==='Enter'){ cards[movieFocus].click(); e.preventDefault(); }
+});
+
+// ===== Inicializar =====
+renderMovies(mediaData);
+</script>
+
+</body>
+</html>
+
