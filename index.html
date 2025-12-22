@@ -1,63 +1,3 @@
-<!doctype html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>SUPERVECTAR PELIS ESPAÑOLAS</title>
-<style>
-:root{
-  --bg:#071025;
-  --card:#0b1220;
-  --muted:#9aa4b2;
-  --highlight:#ffeb3b;
-  --font-size:16px;
-}
-body{
-  font-family:Inter,system-ui;
-  background:linear-gradient(180deg,#041025 0%,var(--bg) 100%);
-  color:#eef2f7;
-  margin:0;
-  padding:16px;
-  font-size: var(--font-size);
-  overflow-x:hidden;
-}
-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px;}
-h1{font-size:20px;margin:0;color:var(--highlight);font-weight:900;text-shadow:0 0 6px rgba(255,255,0,0.5);}
-input[type=search], select{padding:12px 16px;border-radius:10px;border:1px solid rgba(0,0,0,0.4);background:var(--highlight);color:#000;font-weight:bold;font-size:16px;}
-h2{margin-top:24px;color:#ffeb3b;}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;scroll-behavior:smooth;overflow-x:auto;}
-.card{cursor:pointer;border-radius:8px;overflow:hidden;outline:none;transition: transform 0.2s, box-shadow 0.2s;}
-.card:hover, .card:focus{transform: scale(1.05); box-shadow:0 8px 20px rgba(255,235,59,0.6);}
-.card .img{width:100%;height:220px;object-fit:cover;border-radius:8px;}
-.card .title{font-weight:700;font-size:14px;margin-top:4px;}
-.card .meta{color:var(--muted);font-size:12px;margin-top:2px;}
-.pagination{display:flex;justify-content:center;gap:6px;margin-top:12px;}
-.pagination button{padding:10px 14px;border-radius:6px;border:1px solid #fff;background:transparent;color:#fff;cursor:pointer;font-size:14px;}
-.pagination button.active{background:var(--highlight);color:#000;}
-.pagination button:hover, .pagination button:focus{background:var(--highlight);color:#000;outline:none;}
-.grid::-webkit-scrollbar{display:none;}
-</style>
-</head>
-<body>
-
-<header>
-  <div style="display:flex;align-items:center;gap:10px;">
-    <img src="https://i.ibb.co/HpTQSGB3/cineseries.png" style="height:42px;width:42px;border-radius:50%;object-fit:cover;">
-    <div><h1>SUPERVECTAR PELIS ESPAÑOLAS</h1></div>
-  </div>
-  <div class="controls" style="display:flex;gap:8px;flex-wrap:wrap;">
-    <input id="search" type="search" placeholder="Buscar..." tabindex="0">
-    <select id="genre-filter" tabindex="0">
-      <option value="all">Género</option>  
-      <option value="Acción">Acción</option>
-      <option value="Comedia">Comedia</option>
-      <option value="Drama">Drama</option>
-      <option value="Sci-Fi">Sci-Fi</option>
-      <option value="Thriller">Thriller</option>	  
-      <option value="Terror">Terror</option>
-    </select>
-    <select id="filterYear" style="width:100px" tabindex="0"><option value="">Año</option></select>
-  </div>
 </header>
 
 <main>
@@ -69,7 +9,8 @@ h2{margin-top:24px;color:#ffeb3b;}
 <script>
 // ===== Datos =====
 const mediaData = [
-  { id:'LaNavidadensusmanos2 ', title:'La Navidad en sus manos 2', year:2025, genre:'Comedia', poster:'https://pics.filmaffinity.com/la_navidad_en_sus_manos_2-695313199-large.jpg', link:'https://bysezoxexe.com/e/kpiq270bpjc9/'},  
+  { id:'sincobertura', title:'Sin cobertura', year:2025, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/img/6a/40/6a40a7a730e462717856f1f30aaf3ecf.jpg', link:'https://bysezoxexe.com/e/wxakmdaqzqf1/'},  
+  { id:'LaNavidadensusmanos2', title:'La Navidad en sus manos 2', year:2025, genre:'Comedia', poster:'https://pics.filmaffinity.com/la_navidad_en_sus_manos_2-695313199-large.jpg', link:'https://bysezoxexe.com/e/kpiq270bpjc9/'},    
   { id:'Padrenohaymasqueuno5Nido repleto', title:'Padre no hay mas que uno 5 Nido repleto', year:2025, genre:'Comedia', poster:'https://es.web.img3.acsta.net/r_1920_1080/img/2b/39/2b392ee2684a35b277bf3e24a56b02c9.jpg', link:'https://bysezoxexe.com/e/vswcnhjxo488/'},
   { id:'Elcasoplon', title:'El casoplon', year:2025, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/img/1b/06/1b0621ec9c628e67e50e73dca8246b49.jpg', link:'https://bysezoxexe.com/e/bupdyz7er2z9/'},  
   { id:'Unfuneraldelocos', title:'Un funeral de locos', year:2025, genre:'Comedia', poster:'https://es.web.img2.acsta.net/r_1920_1080/img/e5/ca/e5ca4ec49ac61e86e9eb0a5fa2e04b49.jpg', link:'https://bysezoxexe.com/e/iealir6ivmmz/'},  
